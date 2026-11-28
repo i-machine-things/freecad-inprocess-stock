@@ -155,17 +155,18 @@ def main():
         w for w in QtGui.QApplication.topLevelWidgets()
         if w.metaObject().className() == "QTipLabel" and w.isVisible()
     ]
+    if not tips:
+        raise RuntimeError("the button's tooltip did not show")
     origin = tb.mapTo(mw, QtCore.QPoint(0, 0))
     strip = QtCore.QRect(origin.x() - 4, origin.y() - 4, 520, 44)
-    tip = tips[0].grab() if tips else None
-    height = strip.height() + (tip.height() + 8 if tip else 0)
+    tip = tips[0].grab()
+    height = strip.height() + tip.height() + 8
     out = QtGui.QPixmap(strip.width(), height)
     out.fill(mw.palette().color(QtGui.QPalette.Window))
     painter = QtGui.QPainter(out)
     painter.drawPixmap(0, 0, mw.grab(strip))
-    if tip:
-        at = mw.mapFromGlobal(tips[0].mapToGlobal(QtCore.QPoint(0, 0)))
-        painter.drawPixmap(at.x() - strip.x(), strip.height() + 2, tip)
+    at = mw.mapFromGlobal(tips[0].mapToGlobal(QtCore.QPoint(0, 0)))
+    painter.drawPixmap(at.x() - strip.x(), strip.height() + 2, tip)
     painter.end()
     out.save(os.path.join(IMAGES, "button.png"))
     QtGui.QToolTip.hideText()
@@ -189,9 +190,11 @@ def main():
     LOG.write("done\n")
 
 
+ok = False
 try:
     main()
+    ok = True
 except Exception:
     LOG.write(traceback.format_exc())
 LOG.close()
-os._exit(0)
+os._exit(0 if ok else 1)

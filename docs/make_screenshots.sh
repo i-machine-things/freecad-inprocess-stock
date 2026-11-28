@@ -8,8 +8,10 @@ H=$(mktemp -d)
 mkdir -p "$H/.config/FreeCAD" "$H/.local/share/FreeCAD/v26-3/Mod" "$H/.cache" "$REPO/docs/images"
 ln -s "$REPO" "$H/.local/share/FreeCAD/v26-3/Mod/freecad-inprocess-stock-dev"
 export IMAGES="$REPO/docs/images"
+status=0
 HOME=$H XDG_CONFIG_HOME=$H/.config XDG_DATA_HOME=$H/.local/share XDG_CACHE_HOME=$H/.cache \
-    timeout 300 xvfb-run -a -s "-screen 0 1600x1000x24" "$FC" "$REPO/docs/make_screenshots.py" >/dev/null 2>&1 || true
+    timeout 300 xvfb-run -a -s "-screen 0 1600x1000x24" "$FC" "$REPO/docs/make_screenshots.py" >/dev/null 2>&1 || status=$?
 cat "$IMAGES/make_screenshots.log"
 rm -f "$IMAGES/make_screenshots.log"
 ls -l "$IMAGES"
+exit $status
