@@ -76,7 +76,9 @@ tests/run_gui_test.sh <test document> [FreeCAD]   # button, restore, Job dialog 
 Both run on a throwaway FreeCAD profile. `run_tests.sh` prints the test document for the GUI
 test.
 
-`docs/make_screenshots.sh [FreeCAD]` remakes the screenshots above (needs xvfb-run).
+`docs/make_screenshots.sh [FreeCAD]` remakes the screenshots above (needs xvfb-run; `SHOW=1` runs it
+on your screen instead). It keeps them at most 720 px wide, so the Addon Manager shows them
+unscaled.
 
 ## License
 
