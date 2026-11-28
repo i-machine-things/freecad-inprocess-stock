@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Makes the README screenshots in FreeCAD 26.3. Run with docs/make_screenshots.sh."""
 
-import math
 import os
 import time
 import traceback
@@ -13,6 +12,20 @@ from PySide import QtCore, QtGui
 
 IMAGES = os.environ["IMAGES"]
 LOG = open(os.path.join(IMAGES, "make_screenshots.log"), "w")
+# The Addon Manager shows a README image as is only while it is narrower than 97% of its
+# README view (about 740 px in its default 800 px window); wider ones are shrunk without
+# smoothing and the text breaks up. GitHub's README column is wider, so this suits both.
+MAX_WIDTH = 720
+
+
+def save(pixmap, name):
+    """Save a screenshot, refusing any that would be blurred where the README is shown."""
+    if pixmap.devicePixelRatio() != 1:
+        raise RuntimeError("%s: scale factor %s, not 1" % (name, pixmap.devicePixelRatio()))
+    if pixmap.width() > MAX_WIDTH:
+        raise RuntimeError("%s: %d px wide, more than %d" % (name, pixmap.width(), MAX_WIDTH))
+    pixmap.save(os.path.join(IMAGES, name))
+    LOG.write("%s %dx%d\n" % (name, pixmap.width(), pixmap.height()))
 
 
 def settle(n=10):
@@ -101,8 +114,8 @@ def build(doc):
     return rough, finish, stock
 
 
-def frame(view, shift=0.0):
-    """Isometric, fitted with some margin, the model moved left by `shift` of the view."""
+def frame(view):
+    """Isometric, fitted with some margin."""
     from pivy import coin
 
     view.viewIsometric()
@@ -112,14 +125,10 @@ def frame(view, shift=0.0):
     rot = cam.orientation.getValue()
     if cam.getTypeId().getName() == "OrthographicCamera":
         cam.height.setValue(cam.height.getValue() * 1.15)
-        height = cam.height.getValue()
     else:  # perspective: step back
         dist = cam.focalDistance.getValue()
         cam.position.setValue(cam.position.getValue() + rot.multVec(coin.SbVec3f(0, 0, 1)) * (0.15 * dist))
         cam.focalDistance.setValue(dist * 1.15)
-        height = 2 * cam.focalDistance.getValue() * math.tan(cam.heightAngle.getValue() / 2)
-    width = height * view.getSize()[0] / view.getSize()[1]
-    cam.position.setValue(cam.position.getValue() + rot.multVec(coin.SbVec3f(1, 0, 0)) * (shift * width))
     settle(20)
 
 
@@ -134,6 +143,8 @@ def main():
     view_prefs.SetBool("UseNavigationAnimations", False)
     view_prefs.SetBool("EnableSelection", False)  # properties shown, no 3D highlight
     mw = FreeCADGui.getMainWindow()
+    if mw.devicePixelRatioF() != 1:
+        raise RuntimeError("scale factor %s: run docs/make_screenshots.sh" % mw.devicePixelRatioF())
     mw.resize(1400, 860)
     for dock in mw.findChildren(QtGui.QDockWidget):
         if dock.objectName() in ("Report view", "Python console", "Selection view"):
@@ -168,25 +179,46 @@ def main():
     at = mw.mapFromGlobal(tips[0].mapToGlobal(QtCore.QPoint(0, 0)))
     painter.drawPixmap(at.x() - strip.x(), strip.height() + 2, tip)
     painter.end()
-    out.save(os.path.join(IMAGES, "button.png"))
+    save(out, "button.png")
     QtGui.QToolTip.hideText()
 
-    # 2. the stock after the roughing job, with its properties
+    # 2. the stock after the roughing job, with its properties: a small window without
+    # toolbars, so it fits MAX_WIDTH at full size
     show_only(doc, [stock])
     settle(20)  # Draft selects its clones after a delay: let that happen first
+    bars = [t for t in mw.findChildren(QtGui.QToolBar) if t.isVisible()]
+    for t in bars:
+        t.hide()
+    mw.resize(MAX_WIDTH, 540)
+    docks = [d for d in mw.findChildren(QtGui.QDockWidget) if d.objectName() == "Model"]
+    mw.resizeDocks(docks, [300], QtCore.Qt.Horizontal)
+    settle(20)
     FreeCADGui.Selection.clearSelection()
     FreeCADGui.Selection.addSelection(stock)
+    settle(10)
+    for editor in mw.findChildren(QtGui.QTreeView):
+        if editor.metaObject().className() == "Gui::PropertyEditor::PropertyEditor" and editor.isVisible():
+            editor.resizeColumnToContents(0)  # full property names
     view = FreeCADGui.ActiveDocument.ActiveView
     frame(view)
-    mw.grab().save(os.path.join(IMAGES, "stock.png"))
+    save(mw.grab(), "stock.png")
     FreeCADGui.Selection.clearSelection()
+    for t in bars:
+        t.show()
+    mw.resize(1400, 860)
+    settle(20)
 
-    # 3. a later job using it: Job > Setup > Stock > Use existing solid
+    # 3. a later job using it: the Stock section of its Job dialog
     stock.ViewObject.Visibility = False  # the job shows its own copy
     FreeCADGui.ActiveDocument.setEdit(finish)
     settle(30)
-    frame(view, shift=0.21)  # the task panel floats over the right of the view
-    mw.grab().save(os.path.join(IMAGES, "existing-solid.png"))
+    group = [g for g in mw.findChildren(QtGui.QGroupBox) if g.isVisible() and g.objectName() == "stockGroup"][0]
+    box = group
+    while box.metaObject().className() != "Gui::TaskView::TaskBox":
+        box = box.parentWidget()
+    top = box.mapTo(mw, QtCore.QPoint(0, 0))
+    bottom = group.mapTo(mw, QtCore.QPoint(0, group.height()))
+    save(mw.grab(QtCore.QRect(top.x() - 4, top.y() - 4, box.width() + 8, bottom.y() - top.y() + 14)), "existing-solid.png")
     LOG.write("done\n")
 
 
