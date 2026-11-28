@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>In-process Stock</name>
   <description>Adds an In-process Stock button to the CAM workbench: a clean solid of the stock left after a job or operation, to use as the stock of a later job.</description>
-  <version>0.1.0</version>
-  <date>2026-11-27</date>
+  <version>0.1.1</version>
+  <date>2026-11-28</date>
   <freecadmin>26.3.0</freecadmin>
   <maintainer email="allann2020@gmail.com">Allan Noble</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
