@@ -101,5 +101,15 @@ def create(source, label=None):
     obj.Label = label or "Stock after %s" % source.Label
     if FreeCAD.GuiUp:
         ViewProviderInProcessStock(obj.ViewObject)
-        obj.ViewObject.ShapeColor = (0.80, 0.55, 0.25)
+        _stock_look(obj)
     return obj
+
+
+def _stock_look(obj):
+    """CAM's own stock look: see-through, so the part and toolpaths show inside it."""
+    try:
+        from Path.Main.Stock import ApplyStockViewDefaults
+    except ImportError:  # older FreeCAD
+        obj.ViewObject.Transparency = 85
+        return
+    ApplyStockViewDefaults(obj)
