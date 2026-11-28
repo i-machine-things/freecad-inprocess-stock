@@ -47,6 +47,7 @@ def main():
     new = [o for o in doc.Objects if o.Name not in before and o.Name.startswith("InProcessStock")]
     check("command creates the stock", len(new) == 1 and new[0].Shape.isValid(), new[0].Label if new else "")
     obj = new[0]
+    check("see-through by default, like CAM stock", obj.ViewObject.Transparency >= 50, str(obj.ViewObject.Transparency))
     check("undo entry", "In-process Stock" in (doc.UndoNames or [""])[0], str(doc.UndoNames[:1]))
 
     import Path.Main.Gui.Job as JobGui
