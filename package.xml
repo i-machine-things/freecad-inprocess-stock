@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>In-process Stock</name>
+  <description>Adds an In-process Stock button to the CAM workbench: a clean solid of the stock left after a job or operation, to use as the stock of a later job.</description>
+  <version>0.1.0</version>
+  <date>2026-11-27</date>
+  <freecadmin>26.3.0</freecadmin>
+  <maintainer email="allann2020@gmail.com">Allan Noble</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <url type="repository" branch="main">https://github.com/i-machine-things/freecad-inprocess-stock</url>
+  <icon>inprocess_stock/resources/InProcessStock.svg</icon>
+  <tag>CAM</tag>
+  <tag>stock</tag>
+  <tag>rest machining</tag>
+  <content>
+    <other>
+      <name>In-process Stock</name>
+      <description>CAM command: stock left after a job or operation, as a solid</description>
+      <subdirectory>./</subdirectory>
+    </other>
+  </content>
+</package>
