@@ -4,13 +4,20 @@ A FreeCAD add-on that puts an **In-process Stock** button in the CAM workbench. 
 solid of the stock left after a job, or after one of its operations, so that a later job can
 start from it.
 
+![The stock left after a roughing job (adaptive pocket and drilled holes), with its properties](docs/images/stock.png)
+
 ## Use
 
 1. Select a CAM **Job** (all its active operations) or an **operation** (that operation and the
    active ones above it).
 2. Press **In-process Stock** (CAM toolbar, next to the simulators, or the CAM menu).
+
+   ![The In-process Stock button in the CAM toolbar, with its tooltip](docs/images/button.png)
+
 3. A solid "Stock after ..." appears. In the next job: **Job > Setup > Stock > Use existing
    solid**, and pick it.
+
+   ![A finishing job using "Stock after Roughing" as its stock](docs/images/existing-solid.png)
 
 The solid is parametric: it recomputes when the operations it models change. Its properties:
 
@@ -68,6 +75,8 @@ tests/run_gui_test.sh <test document> [FreeCAD]   # button, restore, Job dialog 
 
 Both run on a throwaway FreeCAD profile. `run_tests.sh` prints the test document for the GUI
 test.
+
+`docs/make_screenshots.sh [FreeCAD]` remakes the screenshots above (needs xvfb-run).
 
 ## License
 
