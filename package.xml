@@ -9,6 +9,7 @@
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <url type="repository" branch="main">https://github.com/i-machine-things/freecad-inprocess-stock</url>
   <icon>inprocess_stock/resources/InProcessStock.svg</icon>
+  <tag>i-machine-things</tag>
   <tag>CAM</tag>
   <tag>stock</tag>
   <tag>rest machining</tag>
