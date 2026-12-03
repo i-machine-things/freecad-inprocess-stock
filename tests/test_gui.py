@@ -248,12 +248,30 @@ def job_editor(doc):
     count = len(ips_objects(doc))
     combo.setCurrentIndex(combo.findData(doc.getObject("Drill")))
     QtGui.QApplication.processEvents()
-    model.remaining_stock = real
     check(
         "a failure is said, the stock kept, nothing left behind",
         "test failure" in status.text() and not status.isHidden() and je.in_process_stock(job4.Stock) == first and len(ips_objects(doc)) == count,
         status.text(),
     )
+    combo.setCurrentIndex(combo.findData(job3))  # back to the job's own source
+    QtGui.QApplication.processEvents()
+    check("back on the job's own source, the message goes", status.isHidden() and je.in_process_stock(job4.Stock) == first, status.text())
+
+    # an existing In-process Stock that no longer recomputes is not used
+    pocket = doc.getObject("Pocket")
+    broken = je.find_existing(pocket)
+    broken.touch()
+    doc.recompute()
+    combo.setCurrentIndex(combo.findData(pocket))
+    QtGui.QApplication.processEvents()
+    check(
+        "a failing existing stock is refused, the stock kept",
+        broken is not None and "test failure" in status.text() and je.in_process_stock(job4.Stock) == first,
+        status.text(),
+    )
+    model.remaining_stock = real
+    broken.touch()
+    doc.recompute()
 
     combo.setCurrentIndex(combo.findData(job2))  # Job2 models the same part
     QtGui.QApplication.processEvents()

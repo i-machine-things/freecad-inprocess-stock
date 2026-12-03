@@ -155,7 +155,10 @@ def _editor_class(m):
         def getFields(self, obj):
             source = self.combo.currentData()
             ips = in_process_stock(obj.Stock)
-            if source is None or source == self.failed or (ips is not None and ips.Source == source):
+            if source is None or source == self.failed:
+                return
+            if ips is not None and ips.Source == source:
+                self.say("")  # back on the job's own stock: what failed is not in use
                 return
             QtGui.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.WaitCursor)
             try:
@@ -181,6 +184,10 @@ def _editor_class(m):
 
             ips = find_existing(source)
             if ips is not None:
+                if "Touched" in ips.State:
+                    source.Document.recompute()  # up to date first, then checked
+                if not ips.isValid():  # FreeCAD keeps the last good shape: don't use it
+                    raise ValueError(ips.getStatusString())
                 return ips
             ips = feature.create(source)
             ips.ViewObject.Visibility = False  # the job's stock shows it
