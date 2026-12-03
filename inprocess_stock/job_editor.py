@@ -204,9 +204,7 @@ def _add_to(panel, m):
     from PySide import QtCore, QtGui
 
     form = panel.form
-    index = form.stock.count()
-    form.stock.addItem(TEXT)
-    form.stock.setItemData(index, TOOLTIP, QtCore.Qt.ItemDataRole.ToolTipRole)
+    offered = bool(sources(panel.obj))
 
     frame = QtGui.QFrame()
     frame.setObjectName("stockInProcess")
@@ -227,11 +225,14 @@ def _add_to(panel, m):
     layout.insertWidget(layout.indexOf(form.stockFromExisting) + 1, frame)
     frame.hide()
 
-    if not sources(panel.obj):
+    # the choice only once its frame is in place, so it never shows without working
+    index = form.stock.count()
+    form.stock.addItem(TEXT)
+    form.stock.setItemData(index, TOOLTIP if offered else NO_SOURCE, QtCore.Qt.ItemDataRole.ToolTipRole)
+    if not offered:
         item = form.stock.model().item(index)
         if item is not None:
             item.setEnabled(False)
-        form.stock.setItemData(index, NO_SOURCE, QtCore.Qt.ItemDataRole.ToolTipRole)
 
     panel._inProcessStock = None
     panel._inProcessStockUi = (index, frame, combo, status)
