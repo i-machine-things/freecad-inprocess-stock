@@ -54,6 +54,10 @@ class InProcessStock:
         if list(obj.Inputs) != ops:
             obj.Inputs = ops
         result = model.remaining_stock(obj.Source, obj.ZStep.Value, obj.ProfileTolerance.Value)
+        if result.shape.isNull() or not result.shape.Solids:
+            # raised, not assigned: FreeCAD keeps the last good solid, so a job using it
+            # keeps its stock
+            raise ValueError("%s leaves no stock solid" % obj.Source.Label)
         obj.Shape = result.shape
         obj.Operations = result.notes
         obj.RemovedVolume = result.removed

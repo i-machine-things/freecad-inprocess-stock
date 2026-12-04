@@ -1,23 +1,35 @@
 # In-process Stock
 
-A FreeCAD add-on that puts an **In-process Stock** button in the CAM workbench. It makes a clean
-solid of the stock left after a job, or after one of its operations, so that a later job can
-start from it.
+A FreeCAD add-on for the CAM workbench that makes a clean solid of the stock left after a job, or
+after one of its operations, so that a later job (the next setup) can start from it. It adds an
+**In-process stock from previous job** choice to the Job editor's stock list, and an
+**In-process Stock** button.
 
 ![The stock left after a roughing job (adaptive pocket and drilled holes), with its properties](docs/images/stock.png)
 
 ## Use
 
-1. Select a CAM **Job** (all its active operations) or an **operation** (that operation and the
-   active ones above it).
+### From the Job editor
+
+In the later job: **Job > Setup > Stock > In-process stock from previous job**. In **From**, pick
+the job to start from (all its active operations), or "*job*, up to *operation*" (that operation
+and the active ones above it). The job just before this one in the document is picked first.
+
+![A finishing job whose stock is the stock left by the roughing job](docs/images/job-stock.png)
+
+The job's stock becomes a solid "Stock after ...": the one already made for that job or
+operation, or a new one (hidden, since the job shows its own copy). Jobs whose stock already
+comes from this job are not offered. Cancel undoes it all.
+
+### With the button
+
+1. Select a CAM **Job** or an **operation**.
 2. Press **In-process Stock** (CAM toolbar, next to the simulators, or the CAM menu).
 
    ![The In-process Stock button in the CAM toolbar, with its tooltip](docs/images/button.png)
 
-3. A solid "Stock after ..." appears. In the next job: **Job > Setup > Stock > Use existing
-   solid**, and pick it.
-
-   ![A finishing job using "Stock after Roughing" as its stock](docs/images/existing-solid.png)
+3. A solid "Stock after ..." appears. Use it in a job with the choice above, or with **Use
+   existing solid**.
 
 The solid is parametric: it recomputes when the operations it models change. Its properties:
 
@@ -59,7 +71,12 @@ not counted as cutting, and gaps under 0.05 mm between neighbouring passes count
 Not modelled: tool holders, simultaneous 4/5-axis moves and incremental (G91) toolpaths. Tilted
 work planes (3+2) are modelled along each operation's tool axis.
 
-Don't use the solid as the stock of the job it was made from: that is a circular dependency.
+Don't use the solid as the stock of the job it was made from: that is a circular dependency (the
+Job editor's choice never offers it).
+
+The stock stays on the part. When both jobs use the same part and the later job has it somewhere
+else, or turned over for its second setup (Job > Setup > Origin & Alignment, Transform), the
+stock is placed the same way. After moving or turning the model again, press **Refresh**.
 
 ## Requirements
 
@@ -70,7 +87,7 @@ Don't use the solid as the stock of the job it was made from: that is a circular
 
 ```sh
 tests/run_tests.sh [FreeCADCmd]               # headless model tests
-tests/run_gui_test.sh <test document> [FreeCAD]   # button, restore, Job dialog (needs xvfb-run)
+tests/run_gui_test.sh <test document> [FreeCAD]   # button, restore, Job editor (needs xvfb-run)
 ```
 
 Both run on a throwaway FreeCAD profile. `run_tests.sh` prints the test document for the GUI

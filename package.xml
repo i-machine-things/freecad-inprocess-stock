@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>In-process Stock</name>
-  <description>Adds an In-process Stock button to the CAM workbench: a clean solid of the stock left after a job or operation, to use as the stock of a later job.</description>
-  <version>0.1.1</version>
-  <date>2026-11-28</date>
+  <description>For the CAM workbench: a clean solid of the stock left after a job or operation, as the stock of a later job. Pick it in the Job editor's stock list (In-process stock from previous job), or make it with the In-process Stock button.</description>
+  <version>0.2.0</version>
+  <date>2026-12-03</date>
   <freecadmin>26.3.0</freecadmin>
   <maintainer email="allann2020@gmail.com">Allan Noble</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
@@ -16,7 +16,7 @@
   <content>
     <other>
       <name>In-process Stock</name>
-      <description>CAM command: stock left after a job or operation, as a solid</description>
+      <description>CAM: stock left after a job or operation, as a solid (Job editor stock choice and button)</description>
       <subdirectory>./</subdirectory>
     </other>
   </content>

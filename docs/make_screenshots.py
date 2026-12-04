@@ -208,7 +208,7 @@ def main():
     mw.resize(1400, 860)
     settle(20)
 
-    # 3. a later job using it: the Stock section of its Job dialog
+    # 3. a later job starting from it: the Stock section of its Job editor
     stock.ViewObject.Visibility = False  # the job shows its own copy
     FreeCADGui.ActiveDocument.setEdit(finish)
     settle(30)
@@ -218,7 +218,7 @@ def main():
         box = box.parentWidget()
     top = box.mapTo(mw, QtCore.QPoint(0, 0))
     bottom = group.mapTo(mw, QtCore.QPoint(0, group.height()))
-    save(mw.grab(QtCore.QRect(top.x() - 4, top.y() - 4, box.width() + 8, bottom.y() - top.y() + 14)), "existing-solid.png")
+    save(mw.grab(QtCore.QRect(top.x() - 4, top.y() - 4, box.width() + 8, bottom.y() - top.y() + 14)), "job-stock.png")
     LOG.write("done\n")
 
 
