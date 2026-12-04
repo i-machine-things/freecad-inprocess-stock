@@ -101,6 +101,7 @@ def open_editor(job, tries=5):
 def job_editor(doc):
     """The Job editor's "In-process stock from previous job" choice."""
     import FreeCAD
+    import Part
     import FreeCADGui
     import Path.Main.Gui.Job as JobGui
     from PySide import QtGui
@@ -296,6 +297,34 @@ def job_editor(doc):
     form.refreshStock.click()
     QtGui.QApplication.processEvents()
     check("a working Refresh clears it", status.isHidden() and cut_at(top), status.text())
+
+    # Refresh when the operations leave nothing: said, and the job keeps its solid
+    def empty(*args, **kwargs):
+        return model.Result(Part.Compound([]), [], 0.0, 0.0)
+
+    real, model.remaining_stock = model.remaining_stock, empty
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+    model.remaining_stock = real
+    check(
+        "an empty result is refused, the job keeps its solid",
+        "no stock solid" in status.text() and job4.Stock.Shape.Solids and cut_at(top),
+        status.text(),
+    )
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+
+    # an In-process Stock whose Source was cleared: said, not hidden behind its old shape
+    attached = je.in_process_stock(job4.Stock)
+    source = attached.Source
+    attached.Source = None
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+    check("a cleared Source is said", "has no Source" in status.text() and not status.isHidden(), status.text())
+    attached.Source = source
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+    check("Source back, message gone", status.isHidden(), status.text())
     panel.accept()  # kept: Job4 now depends on Job too
     QtGui.QApplication.processEvents()
 

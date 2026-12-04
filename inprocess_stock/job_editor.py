@@ -87,6 +87,8 @@ def place(job, ips):
 def problem(ips):
     """What is wrong with an In-process Stock as a job's stock, or "". FreeCAD keeps the
     last good shape of an object whose recompute failed, so its error is checked too."""
+    if ips.Source is None:  # nothing recomputes it: its shape is the last one made
+        return "%s has no Source" % ips.Label
     if not ips.isValid():
         return ips.getStatusString()
     if ips.Shape.isNull() or not ips.Shape.Solids:
