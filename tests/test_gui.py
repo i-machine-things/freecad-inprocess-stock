@@ -254,6 +254,20 @@ def job_editor(doc):
         "test failure" in status.text() and not status.isHidden() and je.in_process_stock(job4.Stock) == first and len(ips_objects(doc)) == count,
         status.text(),
     )
+    def fail_drill(source, *args, **kwargs):  # only the picked source fails: the job's own recomputes
+        return fail() if source.Name == "Drill" else real(source, *args, **kwargs)
+
+    model.remaining_stock = fail_drill
+    form.refreshStock.click()  # Refresh with a failed source picked: the editor shows the job's own again
+    QtGui.QApplication.processEvents()
+    model.remaining_stock = fail
+    check(
+        "after Refresh the picker shows the job's own source, not the failed one",
+        combo.currentData() == job3 and je.in_process_stock(job4.Stock) == first and status.isHidden(),
+        "%s / %s" % (combo.currentText(), status.text()),
+    )
+    combo.setCurrentIndex(combo.findData(doc.getObject("Drill")))  # failed again, for what follows
+    QtGui.QApplication.processEvents()
     combo.setCurrentIndex(combo.findData(job3))  # back to the job's own source
     QtGui.QApplication.processEvents()
     check("back on the job's own source, the message goes", status.isHidden() and je.in_process_stock(job4.Stock) == first, status.text())
@@ -302,13 +316,17 @@ def job_editor(doc):
     def empty(*args, **kwargs):
         return model.Result(Part.Compound([]), [], 0.0, 0.0)
 
+    feature_before = je.in_process_stock(job4.Stock).Shape.Volume
+    stock_before = job4.Stock.Shape.Volume
     real, model.remaining_stock = model.remaining_stock, empty
     form.refreshStock.click()
     QtGui.QApplication.processEvents()
     model.remaining_stock = real
+    kept = je.in_process_stock(job4.Stock).Shape
     check(
-        "an empty result is refused, the job keeps its solid",
-        "no stock solid" in status.text() and job4.Stock.Shape.Solids and cut_at(top),
+        "an empty result is refused, the solid and the job's stock kept",
+        "no stock solid" in status.text() and kept.Solids and abs(kept.Volume - feature_before) < 1e-6
+        and job4.Stock.Shape.Solids and abs(job4.Stock.Shape.Volume - stock_before) < 1e-6 and cut_at(top),
         status.text(),
     )
     form.refreshStock.click()
