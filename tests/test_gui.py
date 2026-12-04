@@ -286,6 +286,16 @@ def job_editor(doc):
     form.refreshStock.click()
     QtGui.QApplication.processEvents()
     check("Refresh puts it back on the part", cut_at(top) and not cut_at(bottom), "top %s, bottom %s" % (cut_at(top), cut_at(bottom)))
+
+    # Refresh when the stock no longer recomputes: said, not hidden
+    real, model.remaining_stock = model.remaining_stock, fail
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+    model.remaining_stock = real
+    check("a failing Refresh is said", "test failure" in status.text() and not status.isHidden(), status.text())
+    form.refreshStock.click()
+    QtGui.QApplication.processEvents()
+    check("a working Refresh clears it", status.isHidden() and cut_at(top), status.text())
     panel.accept()  # kept: Job4 now depends on Job too
     QtGui.QApplication.processEvents()
 

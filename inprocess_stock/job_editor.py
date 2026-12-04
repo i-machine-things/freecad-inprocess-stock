@@ -84,6 +84,16 @@ def place(job, ips):
         job.Stock.Placement = part_motion(job, ips.Source).multiply(ips.Placement)
 
 
+def problem(ips):
+    """What is wrong with an In-process Stock as a job's stock, or "". FreeCAD keeps the
+    last good shape of an object whose recompute failed, so its error is checked too."""
+    if not ips.isValid():
+        return ips.getStatusString()
+    if ips.Shape.isNull() or not ips.Shape.Solids:
+        return "no solid left"
+    return ""
+
+
 def find_existing(source):
     """An In-process Stock already made for `source`, or None."""
     from . import feature
@@ -130,8 +140,10 @@ def _editor_class(m):
             if ips is not None:
                 ips.touch()
                 obj.Document.recompute()
-                place(obj, ips)  # the part may have been moved or turned since
-                self.say("")
+                wrong = problem(ips)
+                if not wrong:
+                    place(obj, ips)  # the part may have been moved or turned since
+                self.say(wrong)
 
         def setFields(self, obj):
             found = sources(obj)
@@ -146,7 +158,7 @@ def _editor_class(m):
             self.combo.setCurrentIndex([s for _, s in found].index(chosen) if chosen else -1)
             self.combo.blockSignals(False)
             if ips is not None:
-                self.say("")
+                self.say(problem(ips))
             elif chosen is None:
                 self.say(NO_SOURCE + ".")
             else:
@@ -158,7 +170,7 @@ def _editor_class(m):
             if source is None or source == self.failed:
                 return
             if ips is not None and ips.Source == source:
-                self.say("")  # back on the job's own stock: what failed is not in use
+                self.say(problem(ips))  # back on the job's own stock: only its own problem
                 return
             QtGui.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.WaitCursor)
             try:
@@ -186,16 +198,17 @@ def _editor_class(m):
             if ips is not None:
                 if "Touched" in ips.State:
                     source.Document.recompute()  # up to date first, then checked
-                if not ips.isValid():  # FreeCAD keeps the last good shape: don't use it
-                    raise ValueError(ips.getStatusString())
+                wrong = problem(ips)
+                if wrong:
+                    raise ValueError(wrong)  # not removed: it may be another job's stock
                 return ips
             ips = feature.create(source)
             ips.ViewObject.Visibility = False  # the job's stock shows it
             source.Document.recompute()
-            if not ips.isValid() or ips.Shape.isNull() or not ips.Shape.Solids:
-                error = ips.getStatusString() if not ips.isValid() else "no solid left"
+            wrong = problem(ips)
+            if wrong:
                 source.Document.removeObject(ips.Name)
-                raise ValueError(error)
+                raise ValueError(wrong)
             return ips
 
         def say(self, problem):
